@@ -66,9 +66,9 @@ export function floor(id,t){
  }
  if(trio||gay||t<=8||t>=16)s+=line(trio?r:p,q)
  const face=gay?pi*(go(3,4)-go(11,12)):0
- const hold=trio?0:pi/2*(gay?go(23,24):go(15,16))
+ const hold=trio?0:pi/2*(gay?go(23,24)-go(31,32):go(15,16))
  s+=dot(...p,rust,'You',turn+face+hold)
- s+=dot(...q,gold,'L',turn+face-hold+(gay||trio?tau*go(trio?20:16,24):0))
+ s+=dot(...q,gold,'L',turn+(gay?-face:face)-hold+(gay?tau*go(17,23):trio?tau*go(20,24):0))
  if(trio)s+=dot(...r,ink,'M',turn-tau*go(20,24))
  }
  return s

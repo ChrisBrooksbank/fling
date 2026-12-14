@@ -5,14 +5,52 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
 for(const width of [1440,390,820]){
 const p=await browser.newPage({viewport:{width,height:900}})
-p.on('pageerror',err=>console.log(err))
+const errors=[]
+p.on('pageerror',err=>errors.push(err.message))
 await p.goto(process.argv[2]||new URL('Fling.html',import.meta.url).href)
 await p.waitForSelector('.card')
 await p.evaluate(()=>document.fonts.ready)
 const snap=async name=>sharp(await p.screenshot()).resize(Math.min(950,width)).png().toFile(name+width+'.png')
+const titles=['Britannia Two-Step','Canadian Barn Dance','The Gay Gordons','Strip the Willow']
+assert.deepEqual(await p.locator('.info strong').allTextContents(),titles)
 await snap('home')
+await p.click('#begin')
+await p.click('#pulse')
+await p.click('#pulse')
+for(let j=0;j<7;j++)await p.click('#continue')
+assert.equal(await p.inputValue('#pick'),'0')
+assert(await p.locator('#stage canvas').isVisible())
+await p.check('#music')
+if(width===1440){
+ // Simulate a frame stamped just before the pointer event.
+ await p.evaluate(()=>{
+   const raf=window.requestAnimationFrame
+   window.requestAnimationFrame=callback=>{
+     window.requestAnimationFrame=raf
+     const earlier=performance.now()-5
+     return raf(()=>callback(earlier))
+   }
+   document.querySelector('#play').click()
+ })
+ await p.waitForSelector('#counts button:nth-child(2)[aria-pressed=true]',{timeout:3500})
+}else await p.click('#play')
+await p.click('#play')
+await p.click('#reset')
+await p.click('#ahead')
+assert.equal(await p.innerText('#lesson'),'Half turn')
+await p.waitForSelector('#lesson:text("Back up")',{timeout:4500})
+assert.equal((await p.innerText('#play')).trim(),'Play')
+await p.click('#reset')
+for(const view of ['Group','Front','Feet','Hands','Above','Behind']){
+ await p.click('[data-view='+view+']')
+ assert.equal(await p.locator('#stage canvas').isVisible(),view!=='Group')
+}
+await snap('lessonHall')
+await p.click('#close')
 await p.click('.mark');await p.click('#saved');assert.equal(await p.locator('.card').count(),1)
 await p.click('#all');await p.click('#start')
+assert.equal(await p.inputValue('#pick'),'3')
+assert.deepEqual(await p.locator('#pick option').allTextContents(),titles.map((title,i)=>(i+1)+'/4 · '+title))
 await snap('lesson')
 for(let i=0;i<4;i++){
 await p.selectOption('#pick',{index:i})
@@ -27,6 +65,7 @@ await p.click('#reset')
 assert.equal(await p.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth),true)
 }
 if(width===1440){
+await p.selectOption('#pick','3')
 await p.check('#lead')
 await p.selectOption('#speed','128')
 await p.click('#sound')
@@ -36,6 +75,7 @@ await p.waitForTimeout(2150)
 assert.equal(await p.locator('#lesson').innerText(),'Heel, toe, left')
 }
 await p.click('#close')
+assert.deepEqual(errors,[])
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 console.log('OK',width)
 }

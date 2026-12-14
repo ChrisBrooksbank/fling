@@ -4,7 +4,7 @@ const side = n => ['Left with the side', 'Go to person '+n+' on your side of the
 const partner = ['Right with partner','Meet in the middle. Link right arms and go halfway round clockwise. You’ve swapped sides. Look one place further down the line.', 'Meet Turn Turn Release']
 export const dances = [
 {
- name:'The Gay Gordons',type:'Couples',level:'Easy',about:'Walk, pivot and twirl in a big circle of couples.',
+ name:'The Gay Gordons',type:'Couples',difficulty:3,challenge:'You pivot together while travelling in the same direction, then change holds.',about:'Walk, pivot and twirl in a big circle of couples.',
  setup:'Stand side by side, facing anticlockwise round the hall. You’re on the inside, Lizzie on the outside. Join left hands in front and right hands just above her right shoulder. Mary can call the counts.',
  tip:'Say “same way, new face” on count four. Pivot together and keep travelling the way you were going. Try it without holding hands first.',
  moves:[
@@ -15,7 +15,7 @@ export const dances = [
  ['Under the arm','Let go of left hands. Raise your joined right hands for Lizzie to turn underneath. Keep time on the spot, then face each other.','Right Left Right Left Right Left Right Left'],spin]
 },
 {
- name:'Canadian Barn Dance',type:'Couples',level:'Easy',about:'Three steps, a hop and a clap with your partner.',
+ name:'Canadian Barn Dance',type:'Couples',difficulty:2,challenge:'The walking rhythm repeats. The challenge is timing the clap and coming back together.',about:'Three steps, a hop and a clap with your partner.',
  setup:'Stand side by side facing anticlockwise around the hall. Join nearer hands. You’re on the inside, Lizzie on the outside. Here you keep your partner. Listen for a change if your caller teaches a progressive version.',
  tip:'Say “one, two, three, up” as you walk. You can lift a heel instead of hopping. Mary can clap on every fourth count to help.',
  moves:[
@@ -26,7 +26,7 @@ export const dances = [
  ['Side and back','Move together to your left for two side skips, then to your right for two. Your partner mirrors you.','Left Close Left Close Right Close Right Close'],spin]
 },
 {
- name:'Strip the Willow',type:'Long lines',level:'Tricky',about:'Weave down the line, alternating partners and arms.',
+ name:'Strip the Willow',type:'Long lines',difficulty:4,challenge:'You alternate arms and partners while moving down the line.',about:'Weave down the line, alternating partners and arms.',
  setup:'Orcadian version · Two lines face each other. You and Lizzie start nearest the band on the left of the map. Mary is the first side dancer marked 1 on the top row. This drill follows one couple through three pairs.',
  tip:'Right for Lizzie, left for the line. Try just one side turn with Mary, then a right turn with Lizzie. At a real ceilidh, keep going to the end, spin out and join the lines. The caller cues the next couple.',
  moves:[
@@ -35,7 +35,7 @@ export const dances = [
  ['Finish together','Right arms with Lizzie again. Spin to the end of the phrase and take your places at the bottom of the lines.','Meet Turn Turn Turn Turn Turn Open Join']]
 },
 {
- name:'Britannia Two-Step',type:'Trios',level:'Easy',about:'A dance for three, with heel taps and turns.',
+ name:'Britannia Two-Step',type:'Trios',difficulty:1,challenge:'All three of you start on the same foot and stay together in one row.',about:'A dance for three, with heel taps and turns.',
  setup:'Stand between Lizzie and Mary, all facing anticlockwise round the room. Join nearest hands. Everyone uses the same foot. Other trios line up ahead and behind.',
  tip:'Try the first four counts sitting down. Tap your left heel, then your toe, and slide left. Once everyone has it, stand up and join hands.',
  moves:[
