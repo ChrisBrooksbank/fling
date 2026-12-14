@@ -1,9 +1,41 @@
-export const films=[
- ['https://www.youtube.com/watch?v=7YIqMg8jnpE','USCN · YouTube'],
- ['https://www.youtube.com/watch?v=mc0yO39IRKg','Canadian Barn Dance · YouTube'],
- ['https://www.youtube.com/watch?v=kOK5-Z3Dero','Banshee Ceilidh Band · YouTube'],
- ['https://www.youtube.com/watch?v=2Tc92c6ZGR4','Britannia Two Step · Frank Brown · YouTube']
+const purposes=['Learn it','See it','Experience it']
+const films=[
+ [
+  ['7YIqMg8jnpE','Learning the Gay Gordons','USCN · 5:43','Start with the hold. Find the two left hands in front, then the two right hands over the shoulder. Pause and try it standing still.'],
+  ['E7fikiE39Ws','The Gay Gordons','Royal Scottish Country Dance Society · 0:51','Follow one pair through the pivot. Watch where they travel as they turn and begin stepping backwards.'],
+  ['g-uSDOjw5v8','Edinburgh Ceilidh Club','HotScotch Ceilidh Band · 3:39','Watch the whole circle for a round. Notice how little space each pair needs when everyone takes small steps.']
+ ],
+ [
+  ['mc0yO39IRKg','Learn to Ceilidh Dance','Iain Hale · 2:31','Pick one dancer. Say “one, two, three, hop” with their first steps. Try tapping that rhythm before getting up.'],
+  ['Rii0IEUgXqk','The Commonwealth Ceilidh','Toronto · 3:13','Watch one pair move apart and come back together. Look for the moment they turn to face each other.'],
+  ['XfFz4uCbeKg','Edinburgh Ceilidh Club','HotScotch Ceilidh Band · 5:47','Listen for the clap. At some ceilidhs you move on to a new partner. In Fling you stay together.']
+ ],
+ [
+  ['TE3JiKfDpDA','Orcadian Strip the Willow','Nottingham Ceilidh Club · Called by Schuggie Dougie · 6:19','Listen for the caller. Bend your right elbow for your partner, then your left for a side dancer. Practise just the arms.'],
+  ['Sh7TChOZ-fA','The weave from above','Orcadian or Shetland Strip the Willow · 0:32','Follow one dancer down the middle. Each time they leave the line, find the partner they come back to. Replay to follow the other dancer.'],
+  ['kOK5-Z3Dero','A birthday ceilidh in Usk','Banshee Ceilidh Band · 2:38','Look at the people waiting in the lines. Notice when they step in for a turn and when they make space again.']
+ ],
+ [
+  ['Ohi2t9C3oec','Step We Ceilidh on We Go','RSCDS Stirling · 36:21–39:37','Start with the heel and toe taps. Watch how the three dancers use the same foot, then try it sitting down.',2181],
+  ['8cMTarttb9Y','Britannia Two Step','Douglas Watson · 2:29','Watch the middle dancer. Notice how both arms lift to make two arches as the outside dancers turn.'],
+  ['2Tc92c6ZGR4','Christmas at Canonbie Village Hall','Frank Brown · 2:27','Pick a trio and watch how they keep their row together. Listen for the beat that brings them back into step.']
+ ]
 ]
+
+export function videoGuide(id,icon){
+ const buttons=purposes.map((label,i)=>`<button aria-pressed="${i===0}" data-film="${i}">${label}</button>`).join('')
+ const clips=films[id].map(([key,title,credit,cue,start],i)=>`
+ <div class="clip" ${i?'hidden':''}>
+ <p>${cue}</p>
+ <a class="film" href="https://www.youtube.com/watch?v=${key}${start?'&amp;t='+start+'s':''}" target="_blank" rel="noopener">
+ ${icon('play')}<span>${title}<small>${credit}</small></span>${icon('arrow-up-right')}</a>
+ </div>`).join('')
+ return `<section class="videos" aria-label="Video guide">
+ <h3>Watch real dancers</h3>
+ <div class="picks" role="group" aria-label="Choose a video">${buttons}</div>
+ <div aria-live="polite">${clips}</div>
+ <small>Opens YouTube in a new tab</small></section>`
+}
 export function previews(id,home,original){
  if(!id)return original.map(turn=>{
  if(!home)return turn

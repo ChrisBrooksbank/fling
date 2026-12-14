@@ -1,7 +1,7 @@
 import {hall} from './hall'
 import {readStory} from './stories'
 import {livingDance,space} from './living'
-import {previews,films} from './lessons'
+import {previews,videoGuide} from './lessons'
 import {beginners} from './first'
 import {march,silence} from './music'
 import {shoes,diagram} from './guide'
@@ -113,7 +113,6 @@ function openDance(n,at=0,angle='Behind'){
  stop();view='Group';music=false;modal.onclose=closeDance
  id=n;d=home?livingDance(dances[n],n):dances[n];t=at;shown=-1;loop=false;save('fling-last',id)
  transitions=previews(n,home,gordonsTurns)
- const [film,credit]=films[n]
  const hold=home&&n===3?basics[1]:home&&n===2?['Elbow changes','Face each other. Bend your right elbows like hooks. Touch lightly and release. Practise the left side in the air.']:basics[n]
  const holds=[hold,...([0,3].includes(n)?[under]:[]),...(n<2?[ballroom]:[]),terms]
  modal.innerHTML=`<div class="row top"><select aria-label="Choose dance" id="pick">${ordered.map(a=>'<option value="'+a.id+'" '+(a.id===id?'selected':'')+'>'+a.difficulty+'/4 · '+a.name+'</option>').join('')}</select><button id="close" aria-label="Close practice">${icon('x')}</button></div>
@@ -131,7 +130,7 @@ function openDance(n,at=0,angle='Behind'){
  <div id="turns"></div>
  <div class="row"><button id="back">${icon('chevron-left')} Previous move</button><button id="ahead">Next move ${icon('chevron-right')}</button></div>
  <details id="guide"><summary>${icon('hand')} How to stand & hold</summary><p>${d.setup}</p>${holds.map(([name,txt],index)=>'<h3>'+name+'</h3>'+(index===0?diagram(home&&id===3?1:id):name==='Ballroom hold'?diagram(4):'')+'<p>'+txt+'</p>').join('')}</details>
- <a class="film" target="_blank" rel="noopener" href="${film}">${icon('play')} Watch real dancers${id===0?' with a live band':''} ↗</a><small>${credit} · Opens in a new tab</small>
+ ${videoGuide(n,icon)}
  <button class="historyBtn" id="inStory">Read the story ${icon('arrow-up-right')}</button>
  </div></div><div class="notes"><strong>Difficulty ${rating(d)}</strong><p>${d.challenge}</p><strong>Getting started</strong><p>${d.setup}</p><p>${d.tip}</p>
  <h3>Jump to a move</h3><div class="chapters">${d.moves.map((m,i)=>'<button data-move="'+i+'">'+(i+1)+'. '+m.title+'</button>').join('')}</div>
@@ -167,7 +166,13 @@ function openDance(n,at=0,angle='Behind'){
  const button=e.target.closest('[data-turn]')
  if(button)showTurn(transitions[+button.dataset.turn])
  }
- modal.querySelector('.film').onclick=stop
+ modal.querySelector('.videos').onclick=e=>{
+ const choice=e.target.closest('[data-film]')
+ if(choice||e.target.closest('.film'))stop()
+ if(!choice)return
+ modal.querySelectorAll('[data-film]').forEach(b=>b.setAttribute('aria-pressed',b===choice))
+ modal.querySelectorAll('.clip').forEach((clip,i)=>clip.hidden=i!==Number(choice.dataset.film))
+ }
  switchView(angle)
  modal.scrollTop=0;paint()
 }
