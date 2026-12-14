@@ -172,3 +172,18 @@ dialog{max-width:100vw;width:100vw;max-height:100dvh;height:100dvh;border-radius
 #turns span{font-size:13px;font-weight:700;color:#48685e}
 #turns button{border:1px solid #ccc8b7;border-radius:24px;padding:6px 10px;gap:5px;font-size:13px}
 #turns svg{height:13px;width:13px;fill:currentColor}
+.spaceMode{display:flex;align-items:center;gap:16px;padding:14px 26px 0}
+.spaceMode .switch{flex:none}
+.spaceMode button{font-size:14px;padding:6px 14px}
+.card{display:flex;flex-direction:column}
+.choose{height:auto;flex:1}
+.historyBtn{padding:13px 0;border-top:1px solid var(--rule);font-size:15px;justify-content:space-between;margin:12px 0 0;width:100%}
+.card .historyBtn{margin:0 8%;width:84%}
+.historyBtn svg{width:17px}
+.printBody{display:grid;grid-template-columns:42% 1fr;align-items:center}
+.printBody img{width:100%;height:100%;object-fit:cover}
+.printBody article{padding:32px}
+.print h2{font-size:36px;margin:14px 0}
+.print .pill{margin-top:22px}
+@media(max-width:800px){.printBody{display:block}.printBody img{height:auto}.printBody article{padding:20px}.print h2{font-size:30px}}
+@media(max-width:650px){.spaceMode{flex-direction:column;gap:5px;text-align:center;padding:9px 12px 0}.spaceMode button{padding:5px 14px}}

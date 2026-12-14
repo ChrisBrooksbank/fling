@@ -34,7 +34,7 @@ function load(){
 export function silence(){
  if(bus){bus.gain.setTargetAtTime(0,context.currentTime,.014);bus=null}
 }
-export function march(beat,bpm){
+export function march(beat,bpm,id=0){
  if(!window.AudioContext)return
  context??=new AudioContext()
  if(context.state==='suspended')context.resume()
@@ -63,10 +63,26 @@ export function march(beat,bpm){
  env.gain.linearRampToValueAtTime(0,end)
  source.connect(env).connect(bus);source.start(when);source.stop(end)
  }
- const chord=chords[harmony[beat]],phrase=melody[beat]
+ // Keep the cadences on the figures. The reel has a longer ending.
+ const bar=Math.floor(beat/4),offset=beat%4
+ const sequence=[
+ [0,1,2,3,4,5,6,7],
+ [2,1,0,3,6,5,2,7],
+ [4,5,6,7,0,1,2,3,6,2,7],
+ [6,5,2,3,0,1,6,7]
+ ][id]
+ const index=sequence[bar]*4+offset
+ const chord=chords[harmony[index]],phrase=melody[index]
+ const compound=id===2||id===3
  note(chord[beat%2],0,.81,beat%2?.18:.24)
- chord.slice(2).forEach((pitch,i)=>note(pitch,.50+i*.013,.39,.084))
- const dotted=beat%4===0
+ chord.slice(2).forEach((pitch,i)=>note(pitch,(compound?.65:.50)+i*.013,compound?.30:.39,.084))
+ const dotted=compound||beat%4===0
+ if(compound&&offset%2===0&&phrase.length>1){
+ const mid=phrase[0]+Math.sign(phrase[1]-phrase[0])*2
+ const passing=[64,66,67,69,71,72,74,76,78,79].reduce((a,b)=>Math.abs(mid-a)<Math.abs(mid-b)?a:b)
+ ;[phrase[0],passing,phrase[1]].forEach((pitch,j)=>note(pitch,j/3,.33,j?.16:.22,true))
+ return
+ }
  if(phrase.length===1)note(phrase[0],0,.94,.215,true)
  else{
  const offbeat=dotted?.68:.5

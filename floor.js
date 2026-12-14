@@ -1,3 +1,4 @@
+import {position} from './motion'
 const pi=Math.PI, tau=2*pi,clamp=x=>Math.max(0,Math.min(x,1))
 const ink='#103e39',rust='#bf411b',gold='#f3bd50'
 function dot(x,y,color,label='',angle=null){
@@ -43,7 +44,14 @@ function willow(t){
  if(side&&(t-16)%8>=.8)pts.forEach((p,i)=>{const k=(i?-1:1)*Math.cos(theta);s+=line(p,[x-k*33*Math.sin(orbit),130+k*(66+33*Math.cos(orbit))])})
  return s+dot(...pts[1],gold,'L')+dot(...pts[0],rust,'You')
 }
-export function floor(id,t){
+export function floor(id,t,home=false){
+ if(home){
+ const points=[-1,1].map(k=>position(id,true,t,k))
+ return points.map(({p,yaw},i)=>{
+ const x=228+p.x*190,y=130+p.z*190+3*Math.sin(t*tau)
+ return '<circle cx="'+(228+(i?68:-68))+'" cy="130" r="57" fill="none" stroke="#8ea89e" stroke-dasharray="4 5"/>'+dot(x,y,i?gold:rust,i?'L':'You',-yaw)
+ }).join('')
+ }
  if(id===2)return willow(t)
  const trio=id===3, gay=id===0
  const go=(from,to)=>clamp((t-from)/(to-from))

@@ -2,3 +2,4 @@ node_modules/
 dist/
 lesson*.png
 home*.png
+.netlify/

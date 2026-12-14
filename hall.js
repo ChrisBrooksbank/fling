@@ -1,3 +1,4 @@
+import {position,cast,foot,hand} from './motion'
 import * as T from 'three'
 const V=(...args)=>new T.Vector3(...args),up=V(0,1,0),pi=Math.PI
 const rotate=(v,a)=>v.applyAxisAngle(up,a)
@@ -49,49 +50,11 @@ function joint(a,b,length,hint){
  axis.normalize();hint.addScaledVector(axis,-hint.dot(axis)).normalize()
  return a.clone().lerp(b,.5).addScaledVector(hint,bend)
 }
-function pose(t,k){
- const turn=ramp(t,3,4)-ramp(t,11,12)
- const spin=Math.max(0,t-24)/8
- const a=-spin*2*pi
- const yaw=k*pi*turn+(k===1?-2*pi*ramp(t,17,23):0)+k*pi/2*(ramp(t,23,24)-ramp(t,31,32))+a
- const p=rotate(V(k*.33,0,0),a)
- p.z-=.29*(Math.min(t,16-t)>0?Math.min(t,16-t):0)+1.9*spin
- return {p,yaw}
-}
-function footprint(t,k,side){
- // Each foot plants on its beat and waits for the other foot to pass.
- const beat=Math.floor(t),f=t-beat
- const swing=t>=24?(beat%4<2?1:-1):beat%2===0?1:-1
- const at=n=>{
- const {p,yaw}=pose(Math.min(32,Math.max(0,n)),k)
- return {p:p.add(rotate(V(side*.105,.069,0),yaw)),yaw}
- }
- if(t>=24){
- const planted=at(t)
- const hop=beat%2===1
- planted.p.y+=(hop?.065:0)*Math.sin(pi*f)
- if(swing!==side)planted.p.y+=.11*Math.sin(pi*(t%2)/2)
- return planted
- }
- const pivot=[3,11,23].includes(beat)
- const a=at(beat-(swing===side&&![4,12].includes(beat)?1:0)),b=at(beat+1)
- if(pivot){
- const c=at(beat)
- const rel=a.p.sub(c.p).add(rotate(V(side*.105,0,0),c.yaw))
- const angle=(b.yaw-c.yaw)*ramp(f,0,1)
- a.p=rotate(rel,angle).lerp(rotate(V(side*.105,.069,0),c.yaw+angle),f).add(pose(t,k).p)
- a.yaw=c.yaw+angle
- return a
- }
- const w=swing===side?ramp(f,0,1):0
- a.p.lerp(b.p,w);a.p.y+=.105*Math.sin(pi*w)
- return {p:a.p,yaw:T.MathUtils.lerp(a.yaw,b.yaw,w)}
-}
 function dancer(root,k,tartan){
- const girl=k===1,skin=girl?0xf3b387:0xce8355,hair=girl?0x903116:0x39241e
- const shirt=girl?red:white,body=group(root)
- shape(body,girl?red:ink,[[-.05,.16],[0,.172],[.12,.148],[.32,.207],[.40,.205],[.45,.105],[.45,0]],.74)
- const skirt=shape(body,girl?red:tartan,girl?[[-.61,.35],[-.59,.36],[-.38,.285],[0,.16]]:[[-.39,.237],[-.36,.24],[0,.17]],1)
+ const girl=k>0,skin=girl?0xf3b387:0xce8355,hair=girl?0x903116:0x39241e
+ const dress=k===1?red:0x317773,shirt=girl?dress:white,body=group(root)
+ shape(body,girl?dress:k===-1?ink:0x91704f,[[-.05,.16],[0,.172],[.12,.148],[.32,.207],[.40,.205],[.45,.105],[.45,0]],.74)
+ const skirt=shape(body,girl?dress:tartan,girl?[[-.61,.35],[-.59,.36],[-.38,.285],[0,.16]]:[[-.39,.237],[-.36,.24],[0,.17]],1)
  shape(body,leather,[[0,.178],[.064,.164]],.8)
  block(body,0xe9ad51,0,.032,-.145,.084,.052,.014)
  if(!girl){
@@ -121,40 +84,29 @@ function dancer(root,k,tartan){
  const sleeve=limb(root,shirt,.067),arm=limb(root,skin,.048)
  const palm=oval(root,skin,0,0,0,.051,.065,.046)
  const shade=oval(root,new T.MeshBasicMaterial({color:0x3a190f,transparent:true,opacity:.26}),0,.004,0,.135,.003,.206)
- return (t,p,yaw,target)=>{
- const foot=footprint(t,k,side)
- shoe.position.copy(foot.p);shoe.rotation.y=foot.yaw
- shade.position.set(foot.p.x,.004,foot.p.z);shade.rotation.y=foot.yaw
+ return (id,home,t,p,yaw,target)=>{
+ const shoePose=foot(id,home,t,k,side)
+ shoe.position.copy(shoePose.p);shoe.rotation.y=shoePose.yaw
+ shade.position.set(shoePose.p.x,.004,shoePose.p.z);shade.rotation.y=shoePose.yaw
  const hip=p.clone().add(rotate(V(side*.102,-.025,0),yaw))
- const knee=joint(hip,foot.p,.423,rotate(V(0,0,-1),yaw))
+ const knee=joint(hip,shoePose.p,.423,rotate(V(0,0,-1),yaw))
  const hem=hip.clone().add(V(0,girl?-.545:-.325,0))
  hem.lerp(knee,girl?.18:.27)
- calf(hem,foot.p)
+ calf(hem,shoePose.p)
  const shoulder=p.clone().add(rotate(V(side*.19,.371,0),yaw))
  const elbow=joint(shoulder,target,.342,rotate(V(side*.65,-1,.22),yaw))
  sleeve(shoulder,elbow);arm(elbow,target);palm.position.copy(target)
  }
  })
- return t=>{
- const {p,yaw}=pose(t,k)
+ return (id,home,t)=>{
+ const {p,yaw}=position(id,home,t,k)
  const wave=Math.sin(t*pi)
  p.y=(girl?.889:.931)+.032*wave*wave
  body.position.copy(p);body.rotation.y=yaw;body.rotation.z=.025*wave
  skirt.rotation.z=-.046*wave
- head.rotation.y=-k*.15
- const pivot=ramp(t,3,4)-ramp(t,11,12)
- const turn=ramp(t,16,17),hold=ramp(t,23,24),open=ramp(t,31,32)
- const z=pose(t,1).p.z
- const mid=pose(t,1).p.lerp(pose(t,-1).p,.5)
- const ballroom=(x,y,z)=>rotate(V(x,y,z),-2*pi*ramp(t,24,32)).add(mid)
+ head.rotation.y=-Math.sign(k)*.12
  for(const [j,side] of [-1,1].entries()){
- const target=side===1?V(.50,1.44,z+.164):V(-.06,1.18,z-.37)
- target.lerp(side===1?V(-.06,1.18,z+.37):V(.50,1.44,z-.164),pivot)
- target.lerp(side===1?V(.25,1.88,z-.05):p.clone().add(rotate(V(-.31,-.15,-.12),yaw)),turn)
- const frame=side===k?ballroom(0,1.32,-.46):k===1?ballroom(-.25,1.25,.22):ballroom(.37,1.21,.15)
- target.lerp(frame,hold)
- target.lerp(mid.clone().add(side===1?V(.50,1.44,.164):V(-.06,1.18,-.37)),open)
- sides[j](t,p,yaw,target)
+ sides[j](id,home,t,p,yaw,hand(id,home,t,k,side,p,yaw))
  }
  }
 }
@@ -187,19 +139,37 @@ export function hall(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.04,60)
  decorate(scene)
  const tartan=fabric()
- const dancers=[-1,1].map(k=>dancer(scene,k,tartan))
- function draw(t,view){
+ const actors=new Map()
+ function draw(t,view,id,home){
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
  const scale=Math.min(devicePixelRatio,2)
  if(canvas.width!==Math.floor(w*scale)||canvas.height!==Math.floor(h*scale))renderer.setSize(w*scale,h*scale,false)
  camera.aspect=w/h
- dancers.forEach(d=>d(t))
- const mid=pose(t,1).p.lerp(pose(t,-1).p,.5)
- const [x,y,z,target]={
+ const roles=cast(id,home)
+ for(const actor of actors.values())actor.root.visible=false
+ for(const k of roles){
+ if(!actors.has(k)){
+ const root=group(scene)
+ actors.set(k,{root,animate:dancer(root,k,tartan)})
+ }
+ const actor=actors.get(k)
+ actor.root.visible=true
+ actor.animate(id,home,t)
+ }
+ const mid=position(id,home,t,-1).p
+ if(id!==3||home)mid.lerp(position(id,home,t,1).p,.5)
+ canvas.setAttribute('aria-label','3D lesson. You wear teal tartan and Lizzie wears red.')
+
+ const reel=id===2&&!home
+ const [x,y,z,target]=reel?{
+ Behind:[-3.7,4.7,2.6,.78],Front:[3.7,4.7,-2.6,.78],Feet:[-3.8,1.6,.32,.42],Hands:[-3.2,3.1,-.2,1.23],Above:[0,6,.01,0]
+ }[view]:{
  Behind:[.5,1.49,3.35,.91],Front:[-.55,1.32,-3.35,.91],Feet:[.28,.66,2.22,.36],Hands:[1.35,2.46,-1.43,1.32],Above:[0,4,.01,0]
  }[view]
- camera.position.copy(mid).add(V(x,y,z));camera.lookAt(mid.add(V(0,target,0)))
+ const spread=home?1:id===1?1+.28*(ramp(t,8,11)-ramp(t,12,15)):id===3?1.12:1
+ const zoom=Math.max(1,1.42/camera.aspect)*spread
+ camera.position.copy(mid).add(V(x,y-target,z).multiplyScalar(zoom)).add(V(0,target,0));camera.lookAt(mid.add(V(0,target,0)))
  camera.updateProjectionMatrix()
  renderer.render(scene,camera)
  }
